@@ -454,14 +454,16 @@ let run_split_flap_alpha text
         (loop [@tailcall]) (pred ticks) nrets nidx
       end
     in
-    let retofwrkr =
-      List.init width ~f:(fun _ -> Random.int_incl 0 (pred len_chars))
+    (* let retofwrkr =
+     
       |> run_workers
            ~letters:(Array.unsafe_get wordarray 0)
            ~flips:(succ len_chars)
-    in
-    Universal.Externs.caml_clock_nanosleep sleep;
-    loop (wl_len * cycles) retofwrkr 1
+    in *)
+    (* Universal.Externs.caml_clock_nanosleep sleep; *)
+    loop (wl_len * cycles)
+      (List.init width ~f:(fun _ -> Random.int_incl 0 (pred len_chars)))
+      0
   in
   ();
   loopandprint finaltex

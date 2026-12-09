@@ -24,7 +24,7 @@ let univ_flags =
       ~doc:"string display --width characters or terminal columns\n"
   and width =
     flag_optional_with_default_doc "--width" ~aliases:[ "-w" ] int Int.sexp_of_t
-      ~default:17 ~doc:"int display width of TEXT, exclusive of {pre,suf}fix\n"
+      ~default:5 ~doc:"int display width of TEXT, exclusive of {pre,suf}fix\n"
   in
   if width < 2 then invalid_arg "width less than 2";
   { prefix; suffix; terminator; visual; width }
@@ -157,7 +157,7 @@ let split_flap_rando_flags =
     invalid_arg "flip_hi_bound is less than flip_lo_bound";
   { flip_hi_bound; flip_lo_bound }
 
-let bounce =
+let _bounce =
   Command.basic ~summary:"bounce TEXT left and right"
     ~readme:(fun () ->
       "Bounce TEXT back and forth by --step every --sleep ms --cycles times. \
@@ -174,7 +174,7 @@ let bounce =
      and bounce_flags in
      fun () -> Bounce.run_bounce text univ_flags bounce_flags)
 
-let scroll =
+let _scroll =
   Command.basic ~summary:"scroll TEXT left or right"
     ~readme:(fun () ->
       "Scroll TEXT by --step in --direction and --mode every --sleep ms \
@@ -219,7 +219,7 @@ let split_flap_alpha =
        Split_flap.run_split_flap_alpha text univ_flags split_flap_univ_flags
          split_flap_alpha_flags)
 
-let split_flap_rando =
+let _split_flap_rando =
   Command.basic ~summary:"flip through characters in random order"
     ~readme:(fun () ->
       "Break TEXT into lines and show each --cycles times for --sleep ms per \
@@ -241,13 +241,17 @@ let split_flap_rando =
        Split_flap.run_split_flap_rando text univ_flags split_flap_univ_flags
          split_flap_rando_flags)
 
-let split_flap_group =
+(* let split_flap_group =
   Command.group ~summary:"alphabetic or random character flipping"
-    [ ("alpha", split_flap_alpha); ("rando", split_flap_rando) ]
+    [ ("alpha", split_flap_alpha); ("rando", split_flap_rando) ] *)
 
 let () =
   Command_unix.run ~version:Version.version ~build_info:Version.build_info
-    (Command.group ~summary:"bounce, scroll, or split-flap TEXT"
+    split_flap_alpha
+
+(* l *)
+
+(* (Command.group ~summary:"bounce, scroll, or split-flap TEXT"
        [
          ("bounce", bounce); ("scroll", scroll); ("split-flap", split_flap_group);
-       ])
+       ]) *)

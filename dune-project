@@ -1,5 +1,7 @@
 (lang dune 3.20)
 
+;dune pinned to 3.20.2
+
 (name chyron)
 
 (generate_opam_files true)
@@ -14,6 +16,8 @@
 (license MIT)
 
 (documentation https://github.com/jamessouth/chyron/blob/master/README.md)
+
+(map_workspace_root false)
 
 (package
  (name chyron)
