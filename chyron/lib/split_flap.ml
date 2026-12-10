@@ -391,9 +391,9 @@ let run_split_flap_rando text
   loopandprint finaltex
 
 let run_split_flap_alpha text
-    Universal.{ prefix; suffix; terminator; visual; width }
-    { charsets; custom_chars; cycles; flip_sleep; justify; sleep } { direction }
-    =
+    Universal.{ prefix = _; suffix = _; terminator = _; visual = _; width }
+    { charsets; custom_chars; cycles = _; flip_sleep = _; justify; sleep = _ }
+    { direction = _ } =
   let finaltex =
     text |> breakdown width |> buildup width |> pad width justify
   in
@@ -401,7 +401,45 @@ let run_split_flap_alpha text
   let finalchars = extendchars chars (Universal.uc_charlist custom_chars) in
   let chars_arr = Array.of_list finalchars in
   let len_chars = Array.length chars_arr in
-  let input_concat = String.concat text in
+  let find_arr_ind el =
+    let rec loop i =
+      if String.( = ) el (Array.unsafe_get chars_arr i) then i
+      else loop (succ i)
+    in
+    loop 0
+  in
+
+  let arr_inds = List.map finaltex ~f:(fun x -> List.map x ~f:find_arr_ind) in
+  let randstart =
+    List.init width ~f:(fun _ -> Random.int_incl 0 (pred len_chars))
+  in
+  let fcs, _ =
+    List.fold arr_inds ~init:([], randstart) ~f:(fun (acc, last) x ->
+        ( List.map2_exn last x ~f:(fun l c ->
+              if c >= l then c - l + len_chars
+              else c - l + len_chars + len_chars)
+          :: acc,
+          x ))
+  in
+  let flipcounts = List.rev fcs in
+
+  print_endline (List.to_string ~f:Fn.id finalchars);
+  print_endline "";
+  print_endline (string_of_int len_chars);
+  print_endline "";
+  List.iter finaltex ~f:(fun x -> print_endline (List.to_string ~f:Fn.id x));
+  print_endline "";
+  List.iter arr_inds ~f:(fun x ->
+      print_endline (List.to_string ~f:string_of_int x));
+  print_endline "";
+  print_endline (List.to_string ~f:string_of_int randstart);
+  print_endline "";
+  List.iter flipcounts ~f:(fun x ->
+      print_endline (List.to_string ~f:string_of_int x));
+
+  ()
+
+(* let input_concat = String.concat text in
   let len_input_concat = String.length input_concat in
   let excess_bytes =
     len_input_concat - List.length (Universal.uc_charlist input_concat)
@@ -454,16 +492,9 @@ let run_split_flap_alpha text
         (loop [@tailcall]) (pred ticks) nrets nidx
       end
     in
-    (* let retofwrkr =
-     
-      |> run_workers
-           ~letters:(Array.unsafe_get wordarray 0)
-           ~flips:(succ len_chars)
-    in *)
-    (* Universal.Externs.caml_clock_nanosleep sleep; *)
     loop (wl_len * cycles)
       (List.init width ~f:(fun _ -> Random.int_incl 0 (pred len_chars)))
       0
   in
   ();
-  loopandprint finaltex
+  loopandprint finaltex *)
