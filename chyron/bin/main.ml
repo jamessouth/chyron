@@ -24,7 +24,7 @@ let univ_flags =
       ~doc:"string display --width characters or terminal columns\n"
   and width =
     flag_optional_with_default_doc "--width" ~aliases:[ "-w" ] int Int.sexp_of_t
-      ~default:5 ~doc:"int display width of TEXT, exclusive of {pre,suf}fix\n"
+      ~default:17 ~doc:"int display width of TEXT, exclusive of {pre,suf}fix\n"
   in
   if width < 2 then invalid_arg "width less than 2";
   { prefix; suffix; terminator; visual; width }
@@ -137,8 +137,13 @@ let split_flap_alpha_flags =
     flag_optional_with_default_doc "--direction" ~aliases:[ "-d" ] direction_arg
       Direction.sexp_of_t ~default:Direction.Up
       ~doc:"string direction to flip through the characters\n"
+  and rotations =
+    flag_optional_with_default_doc "--rotations" ~aliases:[ "-r" ] int
+      Int.sexp_of_t ~default:1
+      ~doc:"int additional scrolls through the characters\n"
   in
-  { direction }
+  if rotations < 1 then invalid_arg "rotations less than 1";
+  { direction; rotations }
 
 let split_flap_rando_flags =
   let open Split_flap in
@@ -157,7 +162,7 @@ let split_flap_rando_flags =
     invalid_arg "flip_hi_bound is less than flip_lo_bound";
   { flip_hi_bound; flip_lo_bound }
 
-let _bounce =
+let bounce =
   Command.basic ~summary:"bounce TEXT left and right"
     ~readme:(fun () ->
       "Bounce TEXT back and forth by --step every --sleep ms --cycles times. \
@@ -174,7 +179,7 @@ let _bounce =
      and bounce_flags in
      fun () -> Bounce.run_bounce text univ_flags bounce_flags)
 
-let _scroll =
+let scroll =
   Command.basic ~summary:"scroll TEXT left or right"
     ~readme:(fun () ->
       "Scroll TEXT by --step in --direction and --mode every --sleep ms \
@@ -202,14 +207,15 @@ let split_flap_alpha =
     ~readme:(fun () ->
       "Break TEXT into lines and show each --cycles times for --sleep ms per \
        line.\n\
-       Each character in a line flips orderly in --direction through the \
-       members of\n\
-       --charsets and --custom-str at a rate of --flip-sleep ms per flip until \
-       the\n\
-       target character is reached. Each line is --justify aligned and prints \
-       --width\n\
-       characters, plus any --prefix and --suffix, plus --terminator. Columns\n\
-       --visual not yet implemented.")
+       Each character in a line flips orderly in --direction up to --rotations \
+       times\n\
+       through the members of --charsets and --custom-str at a rate of \
+       --flip-sleep ms\n\
+       per flip until the target character is reached. Each line is --justify \
+       aligned\n\
+       and prints --width characters, plus any --prefix and --suffix, plus \
+       --terminator.\n\
+       Columns --visual not yet implemented.")
     (let%map_open.Command text =
        anon (non_empty_sequence_as_list ("text" %: string))
      and univ_flags
@@ -219,7 +225,7 @@ let split_flap_alpha =
        Split_flap.run_split_flap_alpha text univ_flags split_flap_univ_flags
          split_flap_alpha_flags)
 
-let _split_flap_rando =
+let split_flap_rando =
   Command.basic ~summary:"flip through characters in random order"
     ~readme:(fun () ->
       "Break TEXT into lines and show each --cycles times for --sleep ms per \
@@ -241,17 +247,13 @@ let _split_flap_rando =
        Split_flap.run_split_flap_rando text univ_flags split_flap_univ_flags
          split_flap_rando_flags)
 
-(* let split_flap_group =
+let split_flap_group =
   Command.group ~summary:"alphabetic or random character flipping"
-    [ ("alpha", split_flap_alpha); ("rando", split_flap_rando) ] *)
+    [ ("alpha", split_flap_alpha); ("rando", split_flap_rando) ]
 
 let () =
   Command_unix.run ~version:Version.version ~build_info:Version.build_info
-    split_flap_alpha
-
-(* l *)
-
-(* (Command.group ~summary:"bounce, scroll, or split-flap TEXT"
+    (Command.group ~summary:"bounce, scroll, or split-flap TEXT"
        [
          ("bounce", bounce); ("scroll", scroll); ("split-flap", split_flap_group);
-       ]) *)
+       ])

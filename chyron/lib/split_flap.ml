@@ -243,7 +243,7 @@ module Direction = struct
   type t = Down | Up [@@deriving enumerate, sexp]
 end
 
-type alpha = { direction : Direction.t }
+type alpha = { direction : Direction.t; rotations : int }
 type rando = { flip_hi_bound : int; flip_lo_bound : int }
 
 let charset_arg =
@@ -330,10 +330,10 @@ let pad wid justify txt =
 
 let extendchars charset textchars custchars =
   let rec loop acc = function
-    | [] -> acc
+    | [] -> List.append (List.sort acc ~compare:compare_string) charset
     | h :: t ->
-        if List.exists charset ~f:(fun x -> String.( = ) x h) then
-          (loop [@tailcall]) acc t
+        if List.exists (List.append charset acc) ~f:(fun x -> String.( = ) x h)
+        then (loop [@tailcall]) acc t
         else (loop [@tailcall]) (h :: acc) t
   in
   loop [] (List.append textchars custchars)
@@ -345,12 +345,10 @@ let run_split_flap_rando text
   let finaltex =
     text |> breakdown width |> buildup width |> pad width justify
   in
-  let newchars =
+  let finalchars =
     extendchars (Charset.chars charsets) (List.concat finaltex)
       (Universal.uc_charlist custom_chars)
   in
-
-  let finalchars = chars in
   let chars_arr = Array.of_list finalchars in
   let len_chars = Array.length chars_arr in
   let buffer = Bytes.create (String.length (String.concat text)) in
@@ -400,16 +398,14 @@ let run_split_flap_rando text
 let run_split_flap_alpha text
     Universal.{ prefix = _; suffix = _; terminator = _; visual = _; width }
     { charsets; custom_chars; cycles = _; flip_sleep = _; justify; sleep = _ }
-    { direction = _ } =
+    { direction = _; rotations } =
   let finaltex =
     text |> breakdown width |> buildup width |> pad width justify
   in
-  let newchars =
+  let finalchars =
     extendchars (Charset.chars charsets) (List.concat finaltex)
       (Universal.uc_charlist custom_chars)
   in
-
-  let finalchars = chars in
   let chars_arr = Array.of_list finalchars in
   let len_chars = Array.length chars_arr in
   let find_arr_ind el =
@@ -427,7 +423,7 @@ let run_split_flap_alpha text
   let fcs, _ =
     List.fold arr_inds ~init:([], randstart) ~f:(fun (acc, last) x ->
         ( List.map2_exn last x ~f:(fun l c ->
-              if c >= l then c - l + len_chars else c - l + len_chars)
+              c - l + (len_chars * Random.int_incl 1 rotations))
           :: acc,
           x ))
   in

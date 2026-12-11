@@ -25,7 +25,7 @@ module Direction : sig
   val sexp_of_t : t -> Sexplib0.Sexp.t
 end
 
-type alpha = { direction : Direction.t }
+type alpha = { direction : Direction.t; rotations : int }
 type rando = { flip_hi_bound : int; flip_lo_bound : int }
 
 val charset_arg : Charset.t list Command.Arg_type.t

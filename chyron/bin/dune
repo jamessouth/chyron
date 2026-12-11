@@ -8,8 +8,8 @@
   core
   ; core_bench
   core_unix.command_unix)
- ; (modes native)
- (modes byte)
+ (modes native)
+ ; (modes byte)
  (modules main version)
  (name main)
  (public_name chyron)

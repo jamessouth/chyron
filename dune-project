@@ -17,7 +17,7 @@
 
 (documentation https://github.com/jamessouth/chyron/blob/master/README.md)
 
-(map_workspace_root false)
+; (map_workspace_root false)
 
 (package
  (name chyron)
