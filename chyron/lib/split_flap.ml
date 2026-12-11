@@ -328,12 +328,15 @@ let pad wid justify txt =
   in
   List.map txt ~f:padstr
 
-let rec extendchars chars = function
-  | [] -> chars
-  | h :: t ->
-      if List.exists chars ~f:(fun x -> String.( = ) x h) then
-        (extendchars [@tailcall]) chars t
-      else (extendchars [@tailcall]) (h :: chars) t
+let extendchars charset textchars custchars =
+  let rec loop acc = function
+    | [] -> acc
+    | h :: t ->
+        if List.exists charset ~f:(fun x -> String.( = ) x h) then
+          (loop [@tailcall]) acc t
+        else (loop [@tailcall]) (h :: acc) t
+  in
+  loop [] (List.append textchars custchars)
 
 let run_split_flap_rando text
     Universal.{ prefix; suffix; terminator; visual; width }
@@ -342,8 +345,12 @@ let run_split_flap_rando text
   let finaltex =
     text |> breakdown width |> buildup width |> pad width justify
   in
-  let chars = extendchars (Charset.chars charsets) (List.concat finaltex) in
-  let finalchars = extendchars chars (Universal.uc_charlist custom_chars) in
+  let newchars =
+    extendchars (Charset.chars charsets) (List.concat finaltex)
+      (Universal.uc_charlist custom_chars)
+  in
+
+  let finalchars = chars in
   let chars_arr = Array.of_list finalchars in
   let len_chars = Array.length chars_arr in
   let buffer = Bytes.create (String.length (String.concat text)) in
@@ -397,8 +404,12 @@ let run_split_flap_alpha text
   let finaltex =
     text |> breakdown width |> buildup width |> pad width justify
   in
-  let chars = extendchars (Charset.chars charsets) (List.concat finaltex) in
-  let finalchars = extendchars chars (Universal.uc_charlist custom_chars) in
+  let newchars =
+    extendchars (Charset.chars charsets) (List.concat finaltex)
+      (Universal.uc_charlist custom_chars)
+  in
+
+  let finalchars = chars in
   let chars_arr = Array.of_list finalchars in
   let len_chars = Array.length chars_arr in
   let find_arr_ind el =
@@ -416,8 +427,7 @@ let run_split_flap_alpha text
   let fcs, _ =
     List.fold arr_inds ~init:([], randstart) ~f:(fun (acc, last) x ->
         ( List.map2_exn last x ~f:(fun l c ->
-              if c >= l then c - l + len_chars
-              else c - l + len_chars + len_chars)
+              if c >= l then c - l + len_chars else c - l + len_chars)
           :: acc,
           x ))
   in
