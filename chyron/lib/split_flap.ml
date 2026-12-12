@@ -396,9 +396,9 @@ let run_split_flap_rando text
   loopandprint finaltex
 
 let run_split_flap_alpha text
-    Universal.{ prefix = _; suffix = _; terminator = _; visual = _; width }
-    { charsets; custom_chars; cycles = _; flip_sleep = _; justify; sleep = _ }
-    { direction = _; rotations } =
+    Universal.{ prefix; suffix; terminator; visual; width }
+    { charsets; custom_chars; cycles; flip_sleep; justify; sleep }
+    { direction; rotations } =
   let finaltex =
     text |> breakdown width |> buildup width |> pad width justify
   in
@@ -415,8 +415,8 @@ let run_split_flap_alpha text
     in
     loop 0
   in
-
   let arr_inds = List.map finaltex ~f:(fun x -> List.map x ~f:find_arr_ind) in
+  (* 
   let randstart =
     List.init width ~f:(fun _ -> Random.int_incl 0 (pred len_chars))
   in
@@ -443,9 +443,9 @@ let run_split_flap_alpha text
   List.iter flipcounts ~f:(fun x ->
       print_endline (List.to_string ~f:string_of_int x));
 
-  ()
+  () *)
 
-(* let input_concat = String.concat text in
+  let input_concat = String.concat text in
   let len_input_concat = String.length input_concat in
   let excess_bytes =
     len_input_concat - List.length (Universal.uc_charlist input_concat)
@@ -455,8 +455,9 @@ let run_split_flap_alpha text
     Universal.printandterm
       Universal.{ prefix; suffix; terminator; visual; width }
   in
-  let rec run_workers inds ~letters ~flips =
-    if flips <= 0 then inds
+
+  let rec run_workers inds ~counts letters flips =
+    if flips <= 0 then ()
     else begin
       let line =
         List.map inds ~f:(fun i -> Array.unsafe_get chars_arr i)
@@ -467,40 +468,62 @@ let run_split_flap_alpha text
         ~len:llen;
       print buffer 0 llen;
       Universal.Externs.caml_clock_nanosleep flip_sleep;
+
       let ninds =
-        let nextinds ind tgt =
-          if String.( = ) tgt (Array.unsafe_get chars_arr ind) then ind
+        let nextinds ind cnt =
+          if cnt < 1 then ind
           else
             let open Direction in
             match direction with
             | Up -> if ind = pred len_chars then 0 else succ ind
             | Down -> if ind = 0 then pred len_chars else pred ind
         in
-        List.map2_exn inds letters ~f:nextinds
+        List.map2_exn inds counts ~f:nextinds
       in
-      (run_workers [@tailcall]) ninds ~letters ~flips:(pred flips)
+
+      (run_workers [@tailcall]) ninds ~counts:(List.map counts ~f:pred) letters
+        (pred flips)
     end
   in
+
+  print_endline (List.to_string ~f:Fn.id finalchars);
+  print_endline "";
+  print_endline (string_of_int len_chars);
+  print_endline "";
+  List.iter finaltex ~f:(fun x -> print_endline (List.to_string ~f:Fn.id x));
+  print_endline "";
+
   let loopandprint wordlist =
     let wl_len = List.length wordlist in
     let wordarray = Array.of_list wordlist in
-    let rec loop ticks rets idx =
+    let indsarray = Array.of_list arr_inds in
+    let rec loop ticks idx =
+      print_endline (string_of_int ticks);
+      print_endline "";
       if ticks <= 1 then term ()
       else begin
-        let nrets =
-          rets
-          |> run_workers
-               ~letters:(Array.unsafe_get wordarray idx)
-               ~flips:(succ len_chars)
+        let inds =
+          List.init width ~f:(fun _ -> Random.int_incl 0 (pred len_chars))
         in
+        let counts =
+          List.map2_exn inds (Array.unsafe_get indsarray idx) ~f:(fun l c ->
+              c - l + (len_chars * Random.int_incl 1 rotations))
+        in
+        print_endline (List.to_string ~f:string_of_int inds);
+        print_endline "";
+        print_endline (List.to_string ~f:string_of_int counts);
+        print_endline "";
+
+        run_workers inds ~counts
+          (Array.unsafe_get wordarray idx)
+          (succ (Stdlib.Option.get (List.max_elt counts ~compare:compare_int)));
+
         Universal.Externs.caml_clock_nanosleep sleep;
         let nidx = if idx = pred wl_len then 0 else succ idx in
-        (loop [@tailcall]) (pred ticks) nrets nidx
+        (loop [@tailcall]) (pred ticks) nidx
       end
     in
-    loop (wl_len * cycles)
-      (List.init width ~f:(fun _ -> Random.int_incl 0 (pred len_chars)))
-      0
+    loop (wl_len * cycles) 0
   in
   ();
-  loopandprint finaltex *)
+  loopandprint finaltex
