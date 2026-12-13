@@ -500,14 +500,17 @@ let run_split_flap_alpha text
     let rec loop ticks idx =
       print_endline (string_of_int ticks);
       print_endline "";
-      if ticks <= 1 then term ()
+      if ticks <= 0 then term ()
       else begin
         let inds =
           List.init width ~f:(fun _ -> Random.int_incl 0 (pred len_chars))
         in
         let counts =
           List.map2_exn inds (Array.unsafe_get indsarray idx) ~f:(fun l c ->
-              c - l + (len_chars * Random.int_incl 1 rotations))
+              let open Direction in
+              match direction with
+              | Up -> c - l + (len_chars * Random.int_incl 1 rotations)
+              | Down -> l - c + (len_chars * Random.int_incl 1 rotations))
         in
         print_endline (List.to_string ~f:string_of_int inds);
         print_endline "";
