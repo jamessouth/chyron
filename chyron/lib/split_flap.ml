@@ -240,7 +240,7 @@ module Justify = struct
 end
 
 module Direction = struct
-  type t = Down | Up [@@deriving enumerate, sexp]
+  type t = Down | Near | Up [@@deriving enumerate, sexp]
 end
 
 type alpha = { direction : Direction.t; rotations : int }
@@ -461,7 +461,7 @@ let run_split_flap_alpha text
       let open Direction in
       match dir with
       | Up -> if ind = pred len_chars then 0 else succ ind
-      | Down -> if ind = 0 then pred len_chars else pred ind
+      | _ -> if ind = 0 then pred len_chars else pred ind
   in
   let rec run_workers inds ~counts dirs letters flips =
     if flips <= 0 then ()
@@ -516,11 +516,24 @@ let run_split_flap_alpha text
                   ( (crt - tgt + (len_chars * Random.int_incl 1 rotations))
                     :: cnts,
                     Down :: drs )
-              (* |Near -> match crt-tgt > 0 , abs (crt-tgt) <= len_chars asr 1 with
-                        | true,true -> (crt - tgt + (len_chars * Random.int_incl 1 rotations))::cnts,Down::drs
-                        | false,false -> (crt - tgt + (len_chars * Random.int_incl 1 rotations))::cnts,Down::drs
-                        | true,false -> (tgt - crt + (len_chars * Random.int_incl 1 rotations))::cnts,Up::drs
-                        | false,true -> (tgt - crt + (len_chars * Random.int_incl 1 rotations))::cnts,Up::drs *))
+              | Near -> (
+                  match (crt - tgt > 0, abs (crt - tgt) <= len_chars asr 1) with
+                  | true, true ->
+                      ( (crt - tgt + (len_chars * Random.int_incl 1 rotations))
+                        :: cnts,
+                        Down :: drs )
+                  | false, false ->
+                      ( (crt - tgt + (len_chars * Random.int_incl 1 rotations))
+                        :: cnts,
+                        Down :: drs )
+                  | true, false ->
+                      ( (tgt - crt + (len_chars * Random.int_incl 1 rotations))
+                        :: cnts,
+                        Up :: drs )
+                  | false, true ->
+                      ( (tgt - crt + (len_chars * Random.int_incl 1 rotations))
+                        :: cnts,
+                        Up :: drs )))
         in
         print_endline (List.to_string ~f:string_of_int inds);
         print_endline "";
