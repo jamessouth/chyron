@@ -240,7 +240,7 @@ module Justify = struct
 end
 
 module Direction = struct
-  type t = Down | Near | Up [@@deriving enumerate, sexp]
+  type t = Down | Short | Up [@@deriving enumerate, sexp]
 end
 
 type alpha = { direction : Direction.t; rotations : int }
@@ -516,10 +516,11 @@ let run_split_flap_alpha text
                   ( (crt - tgt + (len_chars * Random.int_incl 1 rotations))
                     :: cnts,
                     Down :: drs )
-              | Near -> (
+              | Short -> (
                   match (crt - tgt > 0, abs (crt - tgt) <= len_chars asr 1) with
                   | true, true ->
-                      ( (crt - tgt + (len_chars * Random.int_incl 1 rotations))
+                      ( crt - tgt
+                        + (len_chars * Random.int_incl 0 (pred rotations))
                         :: cnts,
                         Down :: drs )
                   | false, false ->
@@ -531,7 +532,8 @@ let run_split_flap_alpha text
                         :: cnts,
                         Up :: drs )
                   | false, true ->
-                      ( (tgt - crt + (len_chars * Random.int_incl 1 rotations))
+                      ( tgt - crt
+                        + (len_chars * Random.int_incl 0 (pred rotations))
                         :: cnts,
                         Up :: drs )))
         in

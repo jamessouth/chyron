@@ -20,7 +20,7 @@ module Justify : sig
 end
 
 module Direction : sig
-  type t = Down | Near | Up
+  type t = Down | Short | Up
 
   val sexp_of_t : t -> Sexplib0.Sexp.t
 end
