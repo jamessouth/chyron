@@ -356,7 +356,7 @@ let run_split_flap_rando text
     let open Universal in
     printandterm { prefix; suffix; terminator; visual; width }
   in
-  let rec run_workers counts ~letters ~flips =
+  let rec run_workers counts letters flips =
     if flips <= 0 then ()
     else begin
       let line =
@@ -370,8 +370,7 @@ let run_split_flap_rando text
         ~len:llen;
       print buffer 0 llen;
       Universal.Externs.caml_clock_nanosleep flip_sleep;
-      (run_workers [@tailcall]) (List.map counts ~f:pred) ~letters
-        ~flips:(pred flips)
+      (run_workers [@tailcall]) (List.map counts ~f:pred) letters (pred flips)
     end
   in
   let loopandprint wordlist =
@@ -380,11 +379,11 @@ let run_split_flap_rando text
     let rec loop ticks idx =
       if ticks <= 0 then term ()
       else begin
-        List.init width ~f:(fun _ ->
-            Random.int_incl flip_lo_bound flip_hi_bound)
-        |> run_workers
-             ~letters:(Array.unsafe_get wordarray idx)
-             ~flips:(succ flip_hi_bound);
+        run_workers
+          (List.init width ~f:(fun _ ->
+               Random.int_incl flip_lo_bound flip_hi_bound))
+          (Array.unsafe_get wordarray idx)
+          (succ flip_hi_bound);
         Universal.Externs.caml_clock_nanosleep sleep;
         let nidx = if idx = pred wl_len then 0 else succ idx in
         (loop [@tailcall]) (pred ticks) nidx
@@ -456,7 +455,15 @@ let run_split_flap_alpha text
       Universal.{ prefix; suffix; terminator; visual; width }
   in
 
-  let rec run_workers inds ~counts letters flips =
+  let nextinds ind cnt dir =
+    if cnt < 1 then ind
+    else
+      let open Direction in
+      match dir with
+      | Up -> if ind = pred len_chars then 0 else succ ind
+      | Down -> if ind = 0 then pred len_chars else pred ind
+  in
+  let rec run_workers inds ~counts dirs letters flips =
     if flips <= 0 then ()
     else begin
       let line =
@@ -469,20 +476,10 @@ let run_split_flap_alpha text
       print buffer 0 llen;
       Universal.Externs.caml_clock_nanosleep flip_sleep;
 
-      let ninds =
-        let nextinds ind cnt =
-          if cnt < 1 then ind
-          else
-            let open Direction in
-            match direction with
-            | Up -> if ind = pred len_chars then 0 else succ ind
-            | Down -> if ind = 0 then pred len_chars else pred ind
-        in
-        List.map2_exn inds counts ~f:nextinds
-      in
+      let ninds = List.map3_exn inds counts dirs ~f:nextinds in
 
-      (run_workers [@tailcall]) ninds ~counts:(List.map counts ~f:pred) letters
-        (pred flips)
+      (run_workers [@tailcall]) ninds ~counts:(List.map counts ~f:pred) dirs
+        letters (pred flips)
     end
   in
 
@@ -493,10 +490,10 @@ let run_split_flap_alpha text
   List.iter finaltex ~f:(fun x -> print_endline (List.to_string ~f:Fn.id x));
   print_endline "";
 
-  let loopandprint wordlist =
+  let loopandprint wordlist arrinds =
     let wl_len = List.length wordlist in
     let wordarray = Array.of_list wordlist in
-    let indsarray = Array.of_list arr_inds in
+    let indsarray = Array.of_list arrinds in
     let rec loop ticks idx =
       print_endline (string_of_int ticks);
       print_endline "";
@@ -505,19 +502,37 @@ let run_split_flap_alpha text
         let inds =
           List.init width ~f:(fun _ -> Random.int_incl 0 (pred len_chars))
         in
-        let counts =
-          List.map2_exn inds (Array.unsafe_get indsarray idx) ~f:(fun l c ->
+
+        let counts, dirs =
+          List.fold2_exn inds (Array.unsafe_get indsarray idx) ~init:([], [])
+            ~f:(fun (cnts, drs) crt tgt ->
               let open Direction in
               match direction with
-              | Up -> c - l + (len_chars * Random.int_incl 1 rotations)
-              | Down -> l - c + (len_chars * Random.int_incl 1 rotations))
+              | Up ->
+                  ( (tgt - crt + (len_chars * Random.int_incl 1 rotations))
+                    :: cnts,
+                    Up :: drs )
+              | Down ->
+                  ( (crt - tgt + (len_chars * Random.int_incl 1 rotations))
+                    :: cnts,
+                    Down :: drs )
+              (* |Near -> match crt-tgt > 0 , abs (crt-tgt) <= len_chars asr 1 with
+                        | true,true -> (crt - tgt + (len_chars * Random.int_incl 1 rotations))::cnts,Down::drs
+                        | false,false -> (crt - tgt + (len_chars * Random.int_incl 1 rotations))::cnts,Down::drs
+                        | true,false -> (tgt - crt + (len_chars * Random.int_incl 1 rotations))::cnts,Up::drs
+                        | false,true -> (tgt - crt + (len_chars * Random.int_incl 1 rotations))::cnts,Up::drs *))
         in
         print_endline (List.to_string ~f:string_of_int inds);
         print_endline "";
-        print_endline (List.to_string ~f:string_of_int counts);
+        print_endline (List.to_string ~f:string_of_int (List.rev counts));
+        print_endline "";
+        print_endline
+          (List.to_string
+             ~f:(fun x -> Direction.sexp_of_t x |> string_of_sexp)
+             (List.rev dirs));
         print_endline "";
 
-        run_workers inds ~counts
+        run_workers inds ~counts:(List.rev counts) (List.rev dirs)
           (Array.unsafe_get wordarray idx)
           (succ (Stdlib.Option.get (List.max_elt counts ~compare:compare_int)));
 
@@ -529,4 +544,4 @@ let run_split_flap_alpha text
     loop (wl_len * cycles) 0
   in
   ();
-  loopandprint finaltex
+  loopandprint finaltex arr_inds
