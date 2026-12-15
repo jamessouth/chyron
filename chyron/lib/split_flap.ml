@@ -490,6 +490,8 @@ let run_split_flap_alpha text
   List.iter finaltex ~f:(fun x -> print_endline (List.to_string ~f:Fn.id x));
   print_endline "";
 
+  let finalcharlen base = len_chars * Random.int_incl base rotations in
+
   let loopandprint wordlist arrinds =
     let wl_len = List.length wordlist in
     let wordarray = Array.of_list wordlist in
@@ -507,57 +509,25 @@ let run_split_flap_alpha text
           List.fold2_exn inds (Array.unsafe_get indsarray idx) ~init:([], [])
             ~f:(fun (cnts, drs) crt tgt ->
               let open Direction in
-              match direction with
-              | Up ->
-                  ( (tgt - crt + (len_chars * Random.int_incl 1 rotations))
-                    :: cnts,
-                    Up :: drs )
-              | Down ->
-                  ( (crt - tgt + (len_chars * Random.int_incl 1 rotations))
-                    :: cnts,
-                    Down :: drs )
-              | Short -> (
-                  match (crt - tgt > 0, abs (crt - tgt) <= len_chars asr 1) with
-                  | true, true ->
-                      ( crt - tgt
-                        + (len_chars * Random.int_incl 0 (pred rotations))
-                        :: cnts,
-                        Down :: drs )
-                  | false, false ->
-                      ( (crt - tgt + (len_chars * Random.int_incl 1 rotations))
-                        :: cnts,
-                        Down :: drs )
-                  | true, false ->
-                      ( (tgt - crt + (len_chars * Random.int_incl 1 rotations))
-                        :: cnts,
-                        Up :: drs )
-                  | false, true ->
-                      ( tgt - crt
-                        + (len_chars * Random.int_incl 0 (pred rotations))
-                        :: cnts,
-                        Up :: drs ))
-              | Long -> (
-                  match (crt - tgt > 0, abs (crt - tgt) <= len_chars asr 1) with
-                  | true, true ->
-                      ( (len_chars * Random.int_incl 0 (pred rotations))
-                        + len_chars + tgt - crt
-                        :: cnts,
-                        Up :: drs )
-                  | false, false ->
-                      ( (len_chars * Random.int_incl 1 rotations)
-                        - (len_chars - tgt + crt)
-                        :: cnts,
-                        Up :: drs )
-                  | true, false ->
-                      ( (len_chars * Random.int_incl 1 rotations)
-                        - (len_chars + (tgt - crt))
-                        :: cnts,
-                        Down :: drs )
-                  | false, true ->
-                      ( (len_chars * Random.int_incl 0 (pred rotations))
-                        + len_chars + crt - tgt
-                        :: cnts,
-                        Down :: drs )))
+              match
+                (direction, crt - tgt > 0, abs (crt - tgt) <= len_chars asr 1)
+              with
+              | Up, _, _ | Short, true, false ->
+                  ((finalcharlen 1 + tgt - crt) :: cnts, Up :: drs)
+              | Down, _, _ | Short, false, false ->
+                  ((finalcharlen 1 + crt - tgt) :: cnts, Down :: drs)
+              | Short, true, true ->
+                  ((finalcharlen 0 + crt - tgt) :: cnts, Down :: drs)
+              | Short, false, true ->
+                  ((finalcharlen 0 + tgt - crt) :: cnts, Up :: drs)
+              | Long, true, true ->
+                  ((finalcharlen 0 + len_chars + tgt - crt) :: cnts, Up :: drs)
+              | Long, false, false ->
+                  ((finalcharlen 1 + tgt - len_chars - crt) :: cnts, Up :: drs)
+              | Long, true, false ->
+                  ((finalcharlen 1 + crt - len_chars - tgt) :: cnts, Down :: drs)
+              | Long, false, true ->
+                  ((finalcharlen 0 + len_chars + crt - tgt) :: cnts, Down :: drs))
         in
         print_endline (List.to_string ~f:string_of_int inds);
         print_endline "";
