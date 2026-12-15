@@ -240,7 +240,7 @@ module Justify = struct
 end
 
 module Direction = struct
-  type t = Down | Short | Up [@@deriving enumerate, sexp]
+  type t = Down | Long | Short | Up [@@deriving enumerate, sexp]
 end
 
 type alpha = { direction : Direction.t; rotations : int }
@@ -535,7 +535,29 @@ let run_split_flap_alpha text
                       ( tgt - crt
                         + (len_chars * Random.int_incl 0 (pred rotations))
                         :: cnts,
-                        Up :: drs )))
+                        Up :: drs ))
+              | Long -> (
+                  match (crt - tgt > 0, abs (crt - tgt) <= len_chars asr 1) with
+                  | true, true ->
+                      ( (len_chars * Random.int_incl 0 (pred rotations))
+                        + len_chars + tgt - crt
+                        :: cnts,
+                        Up :: drs )
+                  | false, false ->
+                      ( (len_chars * Random.int_incl 1 rotations)
+                        - (len_chars - tgt + crt)
+                        :: cnts,
+                        Up :: drs )
+                  | true, false ->
+                      ( (len_chars * Random.int_incl 1 rotations)
+                        - (len_chars + (tgt - crt))
+                        :: cnts,
+                        Down :: drs )
+                  | false, true ->
+                      ( (len_chars * Random.int_incl 0 (pred rotations))
+                        + len_chars + crt - tgt
+                        :: cnts,
+                        Down :: drs )))
         in
         print_endline (List.to_string ~f:string_of_int inds);
         print_endline "";
