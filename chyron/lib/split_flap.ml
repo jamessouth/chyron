@@ -450,24 +450,25 @@ let run_split_flap_alpha text
         letters (pred flips)
     end
   in
-  let finalcharlen base = len_chars * Random.int_incl base rotations in
+  let finalcharlenone = len_chars * Random.int_incl 1 rotations in
+  let finalcharlenzero = len_chars * Random.int_incl 0 (pred rotations) in
   let countsanddirs (cnts, drs) crt tgt =
     let open Direction in
     match (direction, crt - tgt > 0, abs (crt - tgt) <= len_chars asr 1) with
     | Up, _, _ | Short, true, false ->
-        ((finalcharlen 1 + tgt - crt) :: cnts, Up :: drs)
+        ((finalcharlenone + tgt - crt) :: cnts, Up :: drs)
     | Down, _, _ | Short, false, false ->
-        ((finalcharlen 1 + crt - tgt) :: cnts, Down :: drs)
-    | Short, true, true -> ((finalcharlen 0 + crt - tgt) :: cnts, Down :: drs)
-    | Short, false, true -> ((finalcharlen 0 + tgt - crt) :: cnts, Up :: drs)
+        ((finalcharlenone + crt - tgt) :: cnts, Down :: drs)
+    | Short, true, true -> ((finalcharlenzero + crt - tgt) :: cnts, Down :: drs)
+    | Short, false, true -> ((finalcharlenzero + tgt - crt) :: cnts, Up :: drs)
     | Long, true, true ->
-        ((finalcharlen 0 + len_chars + tgt - crt) :: cnts, Up :: drs)
+        ((finalcharlenzero + len_chars + tgt - crt) :: cnts, Up :: drs)
     | Long, false, false ->
-        ((finalcharlen 1 + tgt - len_chars - crt) :: cnts, Up :: drs)
+        ((finalcharlenone + tgt - len_chars - crt) :: cnts, Up :: drs)
     | Long, true, false ->
-        ((finalcharlen 1 + crt - len_chars - tgt) :: cnts, Down :: drs)
+        ((finalcharlenone + crt - len_chars - tgt) :: cnts, Down :: drs)
     | Long, false, true ->
-        ((finalcharlen 0 + len_chars + crt - tgt) :: cnts, Down :: drs)
+        ((finalcharlenzero + len_chars + crt - tgt) :: cnts, Down :: drs)
   in
   let loopandprint wordlist arrinds =
     let wl_len = List.length wordlist in
