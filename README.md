@@ -1,7 +1,7 @@
 <div align="center">
     <picture>
-        <source media="(prefers-color-scheme: dark and prefers-reduced-motion: reduce)" srcset="imgs/darkmodetitleredmot.png">
-        <source media="(prefers-color-scheme: light and prefers-reduced-motion: reduce)" srcset="imgs/litemodetitleredmot.png">
+        <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="imgs/darkmodetitleredmot.png">
+        <source media="(prefers-color-scheme: light) and (prefers-reduced-motion: reduce)" srcset="imgs/litemodetitleredmot.png">
         <source media="(prefers-color-scheme: dark)" srcset="imgs/darkmodetitle.gif">
         <img alt="chyron" src="imgs/litemodetitle.gif">
     </picture>
