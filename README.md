@@ -24,7 +24,58 @@
     </picture>
 </div>
 
+Chyron is a text scroller. It can scroll text left and right, bounce it side-to-side, and simulate a <a href="https://www.oatfoundry.com/split-flap/#:~:text=What%20is%20a%20Split%20Flap%20display" rel="noopener">split-flap</a> display by rotating characters in-place. Unicode characters display properly; double-wide characters are currently only supported in scroll mode. Options are listed in `chyron --help`. There's a lot more planned so stay tuned!
 
+```bash
+$ chyron bounce --help
+bounce TEXT left and right
+
+  chyron bounce TEXT [TEXT ...]
+
+Bounce TEXT back and forth by --step every --sleep ms --cycles times. If TEXT
+is shorter than --width, an endcap string made of --endcap-char will be added
+to each end. Each frame of TEXT prints --width characters, plus any --prefix
+and --suffix, plus --terminator. An optional --rest can be given to pause
+frames at the ends. Columns --visual not yet implemented.
+```
+```bash
+$ chyron scroll --help
+scroll TEXT left or right
+
+  chyron scroll TEXT [TEXT ...]
+
+Scroll TEXT by --step in --direction and --mode every --sleep ms --cycles times.
+An endcap string made of --endcap-char with length --endcap-len will be added
+between the end and beginning of TEXT. Each frame of TEXT prints --width --visual
+characters or columns, plus any --prefix and --suffix, plus --terminator. An
+optional --rest can be given to pause frames at the ends.
+```
+```bash
+$ chyron split-flap alpha --help
+flip through characters in alphabetical order
+
+  chyron split-flap alpha TEXT [TEXT ...]
+
+Break TEXT into lines and show each --cycles times for --sleep ms per line.
+Each character in a line flips orderly in --direction up to --rotations times
+through the members of --charsets and --custom-str at a rate of --flip-sleep ms
+per flip until the target character is reached. Each line is --justify aligned
+and prints --width characters, plus any --prefix and --suffix, plus --terminator.
+Columns --visual not yet implemented.
+```
+```bash
+$ chyron split-flap rando --help
+flip through characters in random order
+
+  chyron split-flap rando TEXT [TEXT ...]
+
+Break TEXT into lines and show each --cycles times for --sleep ms per line.
+Each character in a line flips randomly through the members of --charsets and
+--custom-str between --flip-lo-bound and --flip-hi-bound times at a rate of
+--flip-sleep ms per flip. Each line is --justify aligned and prints --width
+characters, plus any --prefix and --suffix, plus --terminator. Columns
+--visual not yet implemented.
+```
 
 <p>&nbsp;</p>
 
