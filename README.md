@@ -86,6 +86,61 @@ characters, plus any --prefix and --suffix, plus --terminator. Columns
     </picture>
 </div>
 
+<p>&nbsp;</p>
+
+<picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmfec.png">
+        <img alt="running clock" src="imgs/bounce2.gif">
+    </picture>
+
+`chyron bounce Frederic Edwin Church - The Heart of the Andes -t CR -r 1000 -o Word`
+
+<p>&nbsp;</p>
+
+
+<picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmgc.png">
+<img alt="running clock" src="imgs/bounce1.gif">
+    </picture>
+
+`chyron bounce Gustave Caillebotte - Les raboteurs de parquet -t CR -r 1000 -w 50`
+
+<p>&nbsp;</p>
+
+<picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmkm.png">
+<img alt="running clock" src="imgs/scroll1.gif">
+    </picture>
+
+`chyron scroll Károly Markó the Elder - Camels in a Southern Landscape -m Reset -r 1000 -s 247 -t CR -w 20`
+
+
+<p>&nbsp;</p>
+
+<picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmam.png">
+<img alt="running clock" src="imgs/scroll2.gif">
+    </picture>
+
+`chyron scroll Alphonse Mucha - La Trappistine -d Right -r 1000 -s 147 -t CR -w 40`
+
+<p>&nbsp;</p>
+
+<picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmwh.png">
+<img alt="running clock" src="imgs/sflap1.gif">
+    </picture>
+
+`chyron split-flap alpha Winslow Homer - The Veteran in a New Field -d Long -t CR -w 22`
+
+<p>&nbsp;</p>
+<picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmes.png">
+<img alt="running clock" src="imgs/sflap2.gif">
+    </picture>
+
+`chyron split-flap rando Eric Sloane - Autumn Colors -t CR -w 30`
+
 
 
 <p>&nbsp;</p>
