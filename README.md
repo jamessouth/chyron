@@ -26,7 +26,22 @@
 
 <div>&nbsp;</div>
 
-Chyron is a text scroller for terminals and taskbars. It can scroll text left and right, bounce it side-to-side, and simulate a <a href="https://www.oatfoundry.com/split-flap/#:~:text=What%20is%20a%20Split%20Flap%20display" rel="noopener">split-flap</a> display by rotating characters in-place. Run `chyron --help` to get started. There's a lot more planned so stay tuned!
+Chyron is a text scroller for terminals and taskbars. It can scroll text left and right, bounce it side-to-side, and simulate a <a href="https://www.oatfoundry.com/split-flap/#:~:text=What%20is%20a%20Split%20Flap%20display" rel="noopener">split-flap</a> display by rotating characters in-place. I have a lot more planned so stay tuned!
+
+```
+$ chyron --help
+bounce, scroll, or split-flap TEXT
+
+  chyron SUBCOMMAND
+
+=== subcommands ===
+
+  bounce                     . bounce TEXT left and right
+  scroll                     . scroll TEXT left or right
+  split-flap                 . alphabetic or random character flipping
+  version                    . print version information
+  help                       . explain a given subcommand (perhaps recursively)
+```
 
 #### All modes have the following flags available:
  * prefix
@@ -197,13 +212,17 @@ characters, plus any --prefix and --suffix, plus --terminator. Columns
 `chyron scroll Károly Markó the Elder - Camels in a Southern Landscape -m Reset -r 1000 -s 247 -t CR -w 20`
 </div>
 
-<div>&nbsp;</div>
-
 ### Unicode
-Unicode characters display correctly; double-wide characters will increase the display width by one terminal column per double-wide character in Chars mode but are properly handled in Columns mode currently only supported in scroll mode. 
+Unicode characters display correctly, but some characters (mainly CJK and Emojis, depending on font) are double-wide characters that will increase the display width by one terminal column per double-wide character. Use the `--visual` flag with the `Columns` option to define the `--width` flag value in terms of terminal columns instead of the default, displayed `Chars`. The `Columns` option is currently implemented in scroll mode only. 
 
+<div>
+    <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmuc.png">
+        <img alt="running clock" src="imgs/uc.gif">
+    </picture>
 
-
+`chyron scroll Em😖jまs -v Columns -t CR -w 8`
+</div>
 
 <p>&nbsp;</p>
 
