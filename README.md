@@ -7,7 +7,7 @@
     </picture>
 </div>
 
-<p>&nbsp;</p>
+<div>&nbsp;</div>
 
 <div align="center">
     <a href="https://ocaml.org"><img alt="OCaml Version" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2Fjamessouth%2F02d233bcbe9c9402f350cb04a2b2320a%2Fraw%2Fe6b75f64bca044c911921f915d65da6d37575ef3%2Focamlversion.json&style=for-the-badge&logo=ocaml&logoColor=%23ec6813&logoSize=auto&label=ocaml&color=%23ec6813"></a>
@@ -24,9 +24,25 @@
     </picture>
 </div>
 
-Chyron is a text scroller. It can scroll text left and right, bounce it side-to-side, and simulate a <a href="https://www.oatfoundry.com/split-flap/#:~:text=What%20is%20a%20Split%20Flap%20display" rel="noopener">split-flap</a> display by rotating characters in-place. Unicode characters display properly; double-wide characters are currently only supported in scroll mode. Options are listed in `chyron --help`. There's a lot more planned so stay tuned!
+<div>&nbsp;</div>
 
-```bash
+Chyron is a text scroller for terminals and taskbars. It can scroll text left and right, bounce it side-to-side, and simulate a <a href="https://www.oatfoundry.com/split-flap/#:~:text=What%20is%20a%20Split%20Flap%20display" rel="noopener">split-flap</a> display by rotating characters in-place. Run `chyron --help` to get started. There's a lot more planned so stay tuned!
+
+#### All modes have the following flags available:
+ * prefix
+ * suffix
+ * line terminator (newline, return, space)
+ * visual (for double-wide Unicode characters)
+ * width
+
+#### Additionally, bounce mode has:
+ * cycles
+ * endcap character
+ * rest (extra added time to first/last frames)
+ * sleep (speed)
+ * step (by character or by word)
+
+```
 $ chyron bounce --help
 bounce TEXT left and right
 
@@ -38,7 +54,18 @@ to each end. Each frame of TEXT prints --width characters, plus any --prefix
 and --suffix, plus --terminator. An optional --rest can be given to pause
 frames at the ends. Columns --visual not yet implemented.
 ```
-```bash
+
+#### Scroll mode has:
+ * cycles
+ * direction (left, right)
+ * endcap character
+ * endcap length
+ * mode (wrap around or reset)
+ * rest (extra added time to first/last frames)
+ * sleep (speed)
+ * step (by character or by word)
+
+```
 $ chyron scroll --help
 scroll TEXT left or right
 
@@ -50,7 +77,20 @@ between the end and beginning of TEXT. Each frame of TEXT prints --width --visua
 characters or columns, plus any --prefix and --suffix, plus --terminator. An
 optional --rest can be given to pause frames at the ends.
 ```
-```bash
+
+#### Both split-flap modes have:
+ * charsets (lower- and uppercase letters, numbers, symbols 1 and 2, Linux distributions, programming languages, the characters in the input)
+ * custom characters
+ * cycles
+ * flip sleep (speed of flips)
+ * justify (left, center, right)
+ * sleep (duration that each line is shown after flipping)
+
+#### Additionally, split-flap alpha has:
+ * direction (up, down; long/short take their respective paths through the characters)
+ * rotations (additional trips through the characters)
+
+```
 $ chyron split-flap alpha --help
 flip through characters in alphabetical order
 
@@ -63,7 +103,12 @@ per flip until the target character is reached. Each line is --justify aligned
 and prints --width characters, plus any --prefix and --suffix, plus --terminator.
 Columns --visual not yet implemented.
 ```
-```bash
+
+#### Split-flap rando has:
+ * flip lo bound (minimum number of flips)
+ * flip hi bound (maximum number of flips)
+
+```
 $ chyron split-flap rando --help
 flip through characters in random order
 
@@ -86,60 +131,77 @@ characters, plus any --prefix and --suffix, plus --terminator. Columns
     </picture>
 </div>
 
-<p>&nbsp;</p>
+<div>&nbsp;</div>
 
-<picture>
+<div>
+    <picture>
         <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmfec.png">
         <img alt="running clock" src="imgs/bounce2.gif">
     </picture>
 
 `chyron bounce Frederic Edwin Church - The Heart of the Andes -t CR -r 1000 -o Word`
+</div>
 
-<p>&nbsp;</p>
+<div>&nbsp;</div>
 
-
-<picture>
+<div>
+    <picture>
         <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmgc.png">
-<img alt="running clock" src="imgs/bounce1.gif">
+        <img alt="running clock" src="imgs/bounce1.gif">
     </picture>
 
 `chyron bounce Gustave Caillebotte - Les raboteurs de parquet -t CR -r 1000 -w 50`
+</div>
 
-<p>&nbsp;</p>
+<div>&nbsp;</div>
 
-<picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmkm.png">
-<img alt="running clock" src="imgs/scroll1.gif">
-    </picture>
-
-`chyron scroll Károly Markó the Elder - Camels in a Southern Landscape -m Reset -r 1000 -s 247 -t CR -w 20`
-
-
-<p>&nbsp;</p>
-
-<picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmam.png">
-<img alt="running clock" src="imgs/scroll2.gif">
-    </picture>
-
-`chyron scroll Alphonse Mucha - La Trappistine -d Right -r 1000 -s 147 -t CR -w 40`
-
-<p>&nbsp;</p>
-
-<picture>
+<div>
+    <picture>
         <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmwh.png">
-<img alt="running clock" src="imgs/sflap1.gif">
+        <img alt="running clock" src="imgs/sflap1.gif">
     </picture>
 
 `chyron split-flap alpha Winslow Homer - The Veteran in a New Field -d Long -t CR -w 22`
+</div>
 
-<p>&nbsp;</p>
-<picture>
+<div>&nbsp;</div>
+
+<div>
+    <picture>
         <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmes.png">
-<img alt="running clock" src="imgs/sflap2.gif">
+        <img alt="running clock" src="imgs/sflap2.gif">
     </picture>
 
 `chyron split-flap rando Eric Sloane - Autumn Colors -t CR -w 30`
+</div>
+
+<div>&nbsp;</div>
+
+<div>
+    <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmam.png">
+        <img alt="running clock" src="imgs/scroll2.gif">
+    </picture>
+
+`chyron scroll Alphonse Mucha - La Trappistine -d Right -r 1000 -s 147 -t CR -w 40`
+</div>
+
+<div>&nbsp;</div>
+
+<div>
+    <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="imgs/rmkm.png">
+        <img alt="running clock" src="imgs/scroll1.gif">
+    </picture>
+
+`chyron scroll Károly Markó the Elder - Camels in a Southern Landscape -m Reset -r 1000 -s 247 -t CR -w 20`
+</div>
+
+<div>&nbsp;</div>
+
+### Unicode
+Unicode characters display correctly; double-wide characters will increase the display width by one terminal column per double-wide character in Chars mode but are properly handled in Columns mode currently only supported in scroll mode. 
+
 
 
 
@@ -152,6 +214,7 @@ characters, plus any --prefix and --suffix, plus --terminator. Columns
     </picture>
 </div>
 
+<div>&nbsp;</div>
 
 
 <p>&nbsp;</p>

@@ -4,12 +4,12 @@ type t = {
   cycles : int;
   endcap_char : char;
   rest : int;
-  step : Sb.Step.t;
   sleep : int;
+  step : Sb.Step.t;
 }
 
 let run_bounce text Universal.{ prefix; suffix; terminator; visual; width }
-    { cycles; endcap_char; rest; step; sleep } =
+    { cycles; endcap_char; rest; sleep; step } =
   let Sb.{ joined_bytes; joined_text_len; visual_chars; _ } = Sb.sbvals text in
   let ecl = Int.max 0 (width - visual_chars) in
   let ecp = Bytes.make ecl endcap_char in

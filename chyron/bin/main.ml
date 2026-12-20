@@ -52,7 +52,7 @@ let bounce_flags =
   if cycles < 1 then invalid_arg "cycles less than 1";
   if rest < 0 then invalid_arg "rest less than 0";
   if sleep < 1 then invalid_arg "sleep less than 1";
-  { cycles; endcap_char; rest; step; sleep }
+  { cycles; endcap_char; rest; sleep; step }
 
 let scroll_flags =
   let open Scroll in
