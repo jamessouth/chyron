@@ -47,7 +47,7 @@ bounce, scroll, or split-flap TEXT
  * prefix
  * suffix
  * line terminator (newline, return, space)
- * visual (for double-wide Unicode characters)
+ * visual (defines `--width` in terms of characters or terminal columns)
  * width
 
 #### Additionally, bounce mode has:
@@ -213,7 +213,7 @@ characters, plus any --prefix and --suffix, plus --terminator. Columns
 </div>
 
 ### Unicode
-Unicode characters display correctly, but some characters (mainly CJK and Emojis, depending on font) are double-wide characters that will increase the display width by one terminal column per double-wide character. Use the `--visual` flag with the `Columns` option to define the `--width` flag value in terms of terminal columns instead of the default, displayed `Chars`. The `Columns` option is currently implemented in scroll mode only. 
+Some Unicode characters (mainly CJK and Emojis, depending on font) are double-wide characters that occupy two terminal columns. To keep an input with these characters from breaking your design, the `--visual` flag allows you to choose to display a fixed number of characters or columns. With the default `Chars` option, you will see `--width` characters, but they might occupy additional columns if there are double-wide characters. With the `Columns` option, the output will always occupy `--width` columns, but might display fewer characters. Spaces will be printed whenever a double-wide character would be half-on or -off the display. The `Columns` option is currently implemented in scroll mode only. 
 
 <div>
     <picture>
@@ -235,5 +235,7 @@ Unicode characters display correctly, but some characters (mainly CJK and Emojis
 
 <div>&nbsp;</div>
 
+* install [from the AUR](https://aur.archlinux.org/packages/chyron-bin), or
+* download the binary and the license from the [releases page](https://github.com/jamessouth/chyron/releases) to the usual locations in `/usr`, `chmod +x chyron` to make it executable, and check back here for updates
 
 <p>&nbsp;</p>
